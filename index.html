@@ -45,7 +45,7 @@ header{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var
 #sumToggle{background:#1d3a6b;color:#dbeafe;border:1px solid #2f4f86}
 #sumToggle[hidden]{display:none}
 #sumText{padding:0 12px 10px;font-size:14px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;unicode-bidi:plaintext;color:#e2e8f0;max-height:8.7em;overflow:auto;overscroll-behavior:contain}
-#sumBox.exp #sumText{max-height:58vh}
+#sumBox.exp #sumText{max-height:46vh}
 #sumText.empty{color:var(--mut);font-size:13px}
 #sumMeta{padding:0 12px 9px;font-size:11px;color:var(--mut)}
 #sumForm{padding:0 12px 10px;display:none;flex-direction:column;gap:8px}
@@ -80,7 +80,7 @@ button#snd{padding:0 18px;border:0;border-radius:10px;background:var(--acc);colo
   #nm{flex:1 1 100%;padding:9px 12px}
   #tx{flex:1 1 0;max-height:110px}
   button#snd{padding:0 16px;min-height:46px}
-  #sumBox.exp #sumText{max-height:52vh}
+  #sumBox.exp #sumText{max-height:40vh}
 }
 @media (min-width:1101px){
   body{padding:20px 0}
@@ -344,7 +344,7 @@ $("sumEdit").onclick=function(){
   $("sumForm").classList.add("on");
   $("sumIn").focus();
 };
-function countSum(){var n=$("sumIn").value.length;$("sumCount").textContent=n?n.toLocaleString("ar-EG")+" حرف":"هايتبعت على أجزاء لو طال، مفيش حد عملي"}
+function countSum(){var n=$("sumIn").value.length;$("sumCount").textContent=n.toLocaleString("ar-EG")+" حرف"}
 $("sumIn").addEventListener("input",countSum);
 $("sumCancel").onclick=function(){$("sumForm").classList.remove("on")};
 $("sumSave").onclick=async function(){
