@@ -30,7 +30,7 @@ const me=localStorage.cid||(localStorage.cid=Math.random().toString(36).slice(2)
 nm.value=localStorage.nm||"";
 const seen=new Set();
 function add(o){
-  if(seen.has(o.id))return;seen.add(o.id);
+  if(!o||typeof o.x!=="string"||seen.has(o.id))return;seen.add(o.id);
   const d=document.createElement("div");d.className="m"+(o.c===me?" me":"");
   const s=document.createElement("small");s.textContent=(o.n||"مجهول")+" · "+new Date(o.t).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
   const p=document.createElement("span");p.textContent=o.x;
