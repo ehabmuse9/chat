@@ -426,7 +426,39 @@ function speakSummary(){
 }
 
 /* ===== بودكاست: القراءة الصوتية للشات بأصوات مختلفة ===== */
-var pod={q:[],i:0,on:false,paused:false,audio:null,voices:{}};
+var pod={q:[],i:0,on:false,paused:false,audio:null,voices:{},af:null,part:0,audioMode:false};
+/* بودكاست صوتي جاهز: كل غرفة ليها ملفات mp3 بتتقرا بالترتيب، ولو مفيش ملفات بيرجع للقراءة العادية */
+var PODCAST_AUDIO={"rmxau1448":["audio/rmxau1448-1.mp3","audio/rmxau1448-2.mp3","audio/rmxau1448-3.mp3"]};
+function podFiles(){return PODCAST_AUDIO[active]||null}
+function podTime(s){s=Math.max(0,Math.floor(s||0));var m=Math.floor(s/60),x=s%60;return m+":"+(x<10?"0":"")+x}
+function podAudioInfo(){
+  if(!pod.af)return;
+  var f=podFiles()||[];
+  podInfo("🎧 جزء "+(pod.part+1)+"/"+f.length+" · "+podTime(pod.af.currentTime)+" / "+podTime(pod.af.duration||0));
+}
+function podAudioPlay(i){
+  var f=podFiles();if(!f||!f.length)return false;
+  if(i<0||i>=f.length)return true;
+  if(pod.af){try{pod.af.pause()}catch(_){}}
+  pod.part=i;
+  var a=new Audio(f[i]);
+  pod.af=a;pod.on=true;pod.paused=false;pod.audioMode=true;
+  a.preload="auto";a.playbackRate=parseFloat($("podRate").value)||1;
+  a.ontimeupdate=function(){if(pod.af===a)podAudioInfo()};
+  a.onloadedmetadata=function(){if(pod.af===a)podAudioInfo()};
+  a.onended=function(){if(pod.af!==a)return;if(i+1<f.length)podAudioPlay(i+1);else{podInfo("خلص البودكاست ✅");stopPod()}};
+  a.onerror=function(){
+    if(pod.af!==a)return;
+    pod.af=null;pod.audioMode=false;
+    podInfo("ملف الصوت مش متاح، بيقرأ بالصوت العادي");
+    startPodVoice();
+  };
+  podShow();
+  var p=a.play();
+  if(p&&p.catch)p.catch(function(){podInfo("اضغط ▶ عشان يبدأ");pod.paused=true;podShow()});
+  podAudioInfo();
+  return true;
+}
 function cleanSpeech(t){
   return (t||"")
    .replace(/https?:\/\/\S+/g," رابط ")
@@ -473,10 +505,12 @@ function podInfo(msg){$("podInfo").textContent=msg}
 function podShow(){
   $("podBar").classList.toggle("on",pod.on);
   $("podPlay").textContent=pod.paused?"▶":"⏸";
+  $("podEng").style.display=pod.audioMode?"none":"";
 }
 function stopPod(){
-  pod.on=false;pod.paused=false;pod.i=0;pod.q=[];
+  pod.on=false;pod.paused=false;pod.i=0;pod.q=[];pod.audioMode=false;
   try{window.speechSynthesis&&speechSynthesis.cancel()}catch(_){}
+  if(pod.af){try{pod.af.pause()}catch(_){}pod.af=null}
   if(pod.audio){try{pod.audio.pause()}catch(_){}pod.audio=null}
   podShow();
 }
@@ -522,24 +556,36 @@ function podJump(d){
 function startPod(){
   if(pod.on){stopPod();return}
   stopSpeak();
+  pod.audioMode=false;
+  if(podFiles()&&podFiles().length){if(podAudioPlay(0))return}
+  startPodVoice();
+}
+function startPodVoice(){
+  if(pod.on){stopPod();return}
   var q=podBuild();
   if(q.length<2){st.textContent="مفيش رسائل تتحول لبودكاست";return}
-  pod.q=q;pod.i=0;pod.on=true;pod.paused=false;podShow();
+  pod.q=q;pod.i=0;pod.on=true;pod.paused=false;pod.audioMode=false;podShow();
   try{if("speechSynthesis" in window){speechSynthesis.cancel();speechSynthesis.getVoices()}}catch(_){}
   if(!podVoices().length)$("podEng").value="g";
   setTimeout(podNext,250);
 }
 $("pod").onclick=startPod;
 $("podStop").onclick=stopPod;
-$("podPrev").onclick=function(){podJump(-1)};
-$("podNext").onclick=function(){podJump(1)};
+$("podPrev").onclick=function(){if(pod.audioMode){if(pod.on&&pod.af)podAudioPlay(pod.part-1);return}podJump(-1)};
+$("podNext").onclick=function(){if(pod.audioMode){if(pod.on&&pod.af)podAudioPlay(pod.part+1);return}podJump(1)};
 $("podPlay").onclick=function(){
   if(!pod.on)return;
+  if(pod.audioMode){
+    if(!pod.af)return;
+    if(pod.paused){pod.paused=false;podShow();var p=pod.af.play();if(p&&p.catch)p.catch(function(){});podAudioInfo()}
+    else{pod.paused=true;try{pod.af.pause()}catch(_){}podShow()}
+    return;
+  }
   if(pod.paused){pod.paused=false;podShow();podNext()}
   else{pod.paused=true;try{speechSynthesis.cancel()}catch(_){}if(pod.audio){try{pod.audio.pause()}catch(_){}}podShow()}
 };
 function podRestart(){if(pod.on&&!pod.paused){try{speechSynthesis.cancel()}catch(_){}if(pod.audio){try{pod.audio.pause()}catch(_){}}podNext()}}
-$("podRate").onchange=podRestart;$("podEng").onchange=podRestart;
+$("podRate").onchange=function(){if(pod.audioMode){if(pod.af)pod.af.playbackRate=parseFloat($("podRate").value)||1;return}podRestart()};$("podEng").onchange=podRestart;
 
 async function loadArchive(){
   try{
