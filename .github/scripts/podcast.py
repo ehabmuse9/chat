@@ -27,17 +27,27 @@ MAX_CHARS = 9000     # ~10-12 min of speech per part
 MIN_MSGS = 2         # a room needs at least this many messages to get a podcast
 DRY = "--dry" in sys.argv
 
-POOL = [
-    "ar-SA-ZariyahNeural", "ar-SA-HamedNeural", "ar-JO-SanaNeural", "ar-JO-TaimNeural",
-    "ar-SY-AmaryNeural", "ar-SY-LaithNeural", "ar-AE-FatimaNeural", "ar-AE-HamdanNeural",
-    "ar-EG-SalmaNeural", "ar-EG-ShakirNeural", "ar-IQ-RanaNeural", "ar-IQ-BasselNeural",
-    "ar-MA-MounaNeural", "ar-MA-JamalNeural", "ar-LB-LaylaNeural", "ar-LB-RamiNeural",
-]
+MALE = ["ar-SA-HamedNeural", "ar-JO-TaimNeural", "ar-SY-LaithNeural", "ar-AE-HamdanNeural",
+        "ar-EG-ShakirNeural", "ar-IQ-BasselNeural", "ar-MA-JamalNeural", "ar-LB-RamiNeural"]
+FEMALE = ["ar-SA-ZariyahNeural", "ar-JO-SanaNeural", "ar-SY-AmaryNeural", "ar-AE-FatimaNeural",
+          "ar-EG-SalmaNeural", "ar-IQ-RanaNeural", "ar-MA-MounaNeural", "ar-LB-LaylaNeural"]
+POOL = [v for pair in zip(FEMALE, MALE) for v in pair]
 KNOWN = {
     "الحكم": "ar-SA-ZariyahNeural",
     "الباحث المسلم": "ar-SA-HamedNeural",
     "الباحث المسيحي": "ar-JO-TaimNeural",
+    "عمر (مسلم)": "ar-SA-HamedNeural",
+    "مينا (مسيحي)": "ar-SY-LaithNeural",
+    "سامي (ملحد)": "ar-JO-TaimNeural",
+    "ايهاب": "ar-SA-HamedNeural",
+    "Instinct": "ar-SA-ZariyahNeural",
 }
+
+
+def female_name(sp):
+    """Rough Arabic name hint: names ending in ة / اء / ى read as female."""
+    core = re.sub(r"[^\w\u0600-\u06FF ]", " ", sp or "").strip()
+    return core.endswith(("ة", "اء", "ى"))
 FALLBACK_VOICE = "ar-SA-HamedNeural"
 
 
@@ -163,19 +173,19 @@ def chunks(msgs, limit):
     return out
 
 
-def assign_voices(entry, speakers, overrides):
-    voices = entry.setdefault("voices", {})
-    used = set(voices.values())
+def assign_voices(speakers, overrides):
+    """One distinct voice per speaker, male pool for male-looking names."""
+    voices, used = {}, set()
     for sp in speakers:
-        if sp in voices:
-            continue
         want = overrides.get(sp) or KNOWN.get(sp)
         if want and want not in used:
-            voices[sp] = want
+            v = want
         else:
-            free = [p for p in POOL if p not in used]
-            voices[sp] = free[0] if free else FALLBACK_VOICE
-        used.add(voices[sp])
+            pool = FEMALE if female_name(sp) else MALE
+            v = next((x for x in pool if x not in used), None) \
+                or next((x for x in POOL if x not in used), FALLBACK_VOICE)
+        voices[sp] = v
+        used.add(v)
     return voices
 
 
@@ -244,7 +254,11 @@ async def main():
                 sp = (m.get("n") or "مجهول").strip()
                 if sp not in speakers:
                     speakers.append(sp)
-            assign_voices(entry, speakers, overrides)
+            desired = assign_voices(speakers, overrides)
+            voice_changed = bool(entry["voices"]) and entry["voices"] != desired
+            if voice_changed:
+                log("  %s: voice set changed, rebuilding room" % room)
+            entry["voices"] = desired
 
             # parts stay valid only while their messages are unchanged and present
             bad = False
@@ -254,8 +268,9 @@ async def main():
                 if any(c is None or not clean(c.get("x")) for c in cur) or phash(cur) != p.get("h"):
                     bad = True
                     break
-            if bad:
-                log("  %s: messages changed, rebuilding whole room" % room)
+            if bad or voice_changed:
+                if not voice_changed:
+                    log("  %s: messages changed, rebuilding whole room" % room)
                 for p in entry["parts"]:
                     (ROOT / p.get("f", "")).unlink(missing_ok=True)
                 entry["parts"] = []
