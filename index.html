@@ -2,42 +2,81 @@
 <html lang="ar" dir="auto">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>شات مباشر</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Tahoma,sans-serif;background:#0f172a;color:#e2e8f0;height:100dvh;display:flex;flex-direction:column}
-header{padding:12px 16px;background:#1e293b;display:flex;justify-content:space-between;align-items:center}
-header b{font-size:18px}#st{font-size:12px;color:#94a3b8}
-#msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
-.m{max-width:80%;padding:8px 12px;border-radius:12px;background:#334155;word-wrap:break-word;white-space:pre-wrap}
+html,body{height:100%}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Tahoma,sans-serif;background:#0b1220;color:#e2e8f0;display:flex;justify-content:center;align-items:stretch}
+#app{width:100%;max-width:860px;height:100dvh;display:flex;flex-direction:column;background:#0f172a}
+header{padding:12px 16px;background:#1e293b;display:flex;justify-content:space-between;align-items:center;gap:8px}
+header b{font-size:18px}#st{font-size:12px;color:#94a3b8;white-space:nowrap}
+#msgs{flex:1;min-height:0;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;-webkit-overflow-scrolling:touch}
+.m{max-width:80%;padding:8px 12px;border-radius:12px;background:#334155;overflow-wrap:anywhere;white-space:pre-wrap}
 .m.me{align-self:flex-end;background:#2563eb}
-.m small{display:block;font-size:11px;opacity:.7;margin-bottom:2px}
-form{display:flex;gap:8px;padding:10px;background:#1e293b}
-input{flex:1;padding:12px;border-radius:10px;border:0;background:#0f172a;color:#fff;font-size:16px}
-#nm{flex:0 0 28%}
-button{padding:0 18px;border:0;border-radius:10px;background:#22c55e;color:#04210f;font-weight:700;font-size:16px}
+.m small{display:block;font-size:11px;opacity:.75;margin-bottom:2px}
+.day{align-self:center;font-size:12px;color:#94a3b8;background:#1e293b;padding:3px 12px;border-radius:99px;margin:6px 0}
+form{display:flex;gap:8px;padding:10px;padding-bottom:max(10px,env(safe-area-inset-bottom));background:#1e293b}
+input{min-width:0;padding:12px;border-radius:10px;border:0;background:#0f172a;color:#fff;font-size:16px}
+#nm{flex:0 0 130px}
+#tx{flex:1}
+button{padding:0 18px;border:0;border-radius:10px;background:#22c55e;color:#04210f;font-weight:700;font-size:16px;cursor:pointer}
+@media (max-width:520px){
+  .m{max-width:88%}
+  form{flex-wrap:wrap}
+  #nm{flex:1 1 100%;padding:9px 12px}
+  #tx{flex:1 1 0}
+  button{padding:0 16px;min-height:46px}
+}
+@media (min-width:861px){
+  body{padding:20px 0}
+  #app{height:calc(100dvh - 40px);border-radius:16px;overflow:hidden;box-shadow:0 10px 40px #0008}
+  .m{max-width:70%}
+  #msgs{padding:18px}
+}
 </style>
 </head>
 <body>
+<div id="app">
 <header><b>💬 شات مباشر</b><span id="st">جاري الاتصال...</span></header>
 <div id="msgs"></div>
 <form id="f"><input id="nm" placeholder="اسمك" maxlength="20"><input id="tx" placeholder="اكتب رسالة..." maxlength="500" autocomplete="off"><button>إرسال</button></form>
+</div>
 <script>
 const TOPIC="ehab-open-chat-7f3k2q9x", BASE="https://ntfy.sh/"+TOPIC;
 const msgs=document.getElementById("msgs"),st=document.getElementById("st"),nm=document.getElementById("nm"),tx=document.getElementById("tx");
 const me=localStorage.cid||(localStorage.cid=Math.random().toString(36).slice(2));
 nm.value=localStorage.nm||"";
-const seen=new Set();
+const all=new Map();
+function dayLabel(t){return new Date(t).toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long"})}
+function render(){
+  const stick=msgs.scrollHeight-msgs.scrollTop-msgs.clientHeight<80;
+  const list=[...all.values()].sort((a,b)=>a.t-b.t);
+  msgs.textContent="";let last="";
+  for(const o of list){
+    const dl=dayLabel(o.t);
+    if(dl!==last){last=dl;const h=document.createElement("div");h.className="day";h.textContent=dl;msgs.append(h)}
+    const d=document.createElement("div");d.className="m"+(o.c===me?" me":"");
+    const s=document.createElement("small");s.textContent=(o.n||"مجهول")+" · "+new Date(o.t).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+    const p=document.createElement("span");p.textContent=o.x;
+    d.append(s,p);msgs.append(d);
+  }
+  if(stick)msgs.scrollTop=msgs.scrollHeight;
+}
+let pending=false;
 function add(o){
-  if(!o||typeof o.x!=="string"||seen.has(o.id))return;seen.add(o.id);
-  const d=document.createElement("div");d.className="m"+(o.c===me?" me":"");
-  const s=document.createElement("small");s.textContent=(o.n||"مجهول")+" · "+new Date(o.t).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
-  const p=document.createElement("span");p.textContent=o.x;
-  d.append(s,p);msgs.append(d);msgs.scrollTop=msgs.scrollHeight;
+  if(!o||typeof o.x!=="string"||typeof o.id!=="string"||typeof o.t!=="number"||all.has(o.id))return;
+  all.set(o.id,o);
+  if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;render()})}
+}
+async function loadArchive(){
+  try{
+    const r=await fetch("archive.json?"+Date.now());
+    if(r.ok){const a=await r.json();if(Array.isArray(a))a.forEach(add)}
+  }catch(_){}
 }
 function connect(){
-  const es=new EventSource(BASE+"/sse?since=6h");
+  const es=new EventSource(BASE+"/sse?since=12h");
   es.onopen=()=>st.textContent="🟢 متصل";
   es.onerror=()=>st.textContent="🔴 بيعيد الاتصال...";
   es.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.event!=="message")return;add(JSON.parse(m.message))}catch(_){}};
@@ -46,10 +85,10 @@ document.getElementById("f").onsubmit=async e=>{
   e.preventDefault();const x=tx.value.trim();if(!x)return;
   localStorage.nm=nm.value.trim();
   const o={id:Date.now()+"-"+Math.random().toString(36).slice(2,6),c:me,n:nm.value.trim(),x,t:Date.now()};
-  tx.value="";
+  tx.value="";tx.focus();
   try{await fetch(BASE,{method:"POST",body:JSON.stringify(o)})}catch(_){st.textContent="فشل الإرسال"}
 };
-connect();
+loadArchive().then(connect);
 </script>
 </body>
 </html>
