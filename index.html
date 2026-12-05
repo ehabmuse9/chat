@@ -1,36 +1,84 @@
 <!DOCTYPE html>
-<html lang="ar" dir="auto">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>شات مباشر</title>
+<meta name="theme-color" content="#0f172a">
+<title>شات الأفكار</title>
 <style>
+:root{--bg:#0b1220;--panel:#0f172a;--bar:#1e293b;--line:#243047;--txt:#e2e8f0;--mut:#94a3b8;--acc:#22c55e}
 *{box-sizing:border-box}
 html,body{height:100%}
-body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Tahoma,sans-serif;background:#0b1220;color:#e2e8f0;display:flex;justify-content:center;align-items:stretch}
-#app{width:100%;max-width:860px;height:100dvh;display:flex;flex-direction:column;background:#0f172a}
-header{padding:12px 16px;background:#1e293b;display:flex;justify-content:space-between;align-items:center;gap:8px}
-header b{font-size:18px}#st{font-size:12px;color:#94a3b8;white-space:nowrap}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--txt);display:flex;justify-content:center;align-items:stretch;overflow:hidden}
+#app{position:relative;width:100%;max-width:1100px;height:100dvh;display:flex;background:var(--panel);overflow:hidden}
+/* sidebar */
+#side{width:272px;flex:0 0 272px;background:var(--bar);display:flex;flex-direction:column;min-height:0;border-inline-end:1px solid var(--line)}
+.side-h{padding:14px 12px 8px;display:flex;flex-direction:column;gap:8px;flex:0 0 auto}
+.side-h .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.side-h b{font-size:15px}
+#newBtn{border:0;border-radius:9px;background:#334155;color:#e2e8f0;font:inherit;font-size:13px;padding:7px 10px;cursor:pointer}
+#newBtn:hover{background:#3f4f6b}
+#newForm{display:none;gap:6px}
+#newForm.on{display:flex}
+#newName{flex:1;min-width:0;padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:#0f172a;color:#fff;font-size:14px;font-family:inherit}
+#newGo{border:0;border-radius:9px;background:var(--acc);color:#04210f;font-weight:700;font-size:13px;padding:0 12px;cursor:pointer}
+#rooms{flex:1;min-height:0;overflow-y:auto;padding:4px 8px 12px;display:flex;flex-direction:column;gap:4px;-webkit-overflow-scrolling:touch}
+.room{display:flex;flex-direction:column;gap:3px;padding:9px 10px;border-radius:10px;cursor:pointer;border:1px solid transparent;background:transparent;color:inherit;font:inherit;text-align:start;width:100%}
+.room:hover{background:#2b3a55}
+.room.on{background:#1e40af;border-color:#3b82f6}
+.room .rn{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.room .rp{font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.room.on .rp{color:#dbeafe}
+/* main */
+main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--bar);border-bottom:1px solid var(--line);flex:0 0 auto}
+#menu{display:none;border:0;background:#334155;color:#fff;border-radius:9px;width:38px;height:38px;font-size:18px;cursor:pointer;flex:0 0 auto}
+.ttl{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.ttl b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#st{font-size:11px;color:var(--mut)}
+#share{border:0;background:transparent;color:var(--mut);font-size:17px;cursor:pointer;padding:6px}
+/* summary */
+#sumBox{margin:10px 12px 0;border:1px solid var(--line);border-radius:12px;background:#131f36;flex:0 0 auto}
+.sum-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px 6px;font-size:13px;font-weight:600;color:#93c5fd}
+#sumEdit{border:0;background:#1e293b;color:#cbd5e1;border-radius:8px;font:inherit;font-size:12px;padding:5px 10px;cursor:pointer}
+#sumText{padding:0 12px 10px;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;color:#e2e8f0;max-height:22vh;overflow:auto}
+#sumText.empty{color:var(--mut);font-size:13px}
+#sumMeta{padding:0 12px 9px;font-size:11px;color:var(--mut)}
+#sumForm{padding:0 12px 10px;display:none;flex-direction:column;gap:8px}
+#sumForm.on{display:flex}
+#sumIn{width:100%;padding:9px 10px;border-radius:9px;border:1px solid var(--line);background:#0b1220;color:#fff;font:inherit;font-size:14px;resize:vertical;min-height:72px}
+.sum-btns{display:flex;gap:8px}
+.sum-btns button{border:0;border-radius:9px;font:inherit;font-size:13px;padding:8px 14px;cursor:pointer}
+#sumSave{background:var(--acc);color:#04210f;font-weight:700}
+#sumCancel{background:#334155;color:#e2e8f0}
+/* messages */
 #msgs{flex:1;min-height:0;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;-webkit-overflow-scrolling:touch}
-.m{max-width:80%;padding:8px 12px;border-radius:12px;background:#334155;overflow-wrap:anywhere;white-space:pre-wrap}
-.m.me{align-self:flex-end;background:#2563eb}
+.m{max-width:78%;padding:8px 12px;border-radius:12px;background:#334155;overflow-wrap:anywhere;white-space:pre-wrap}
+.m.me{align-self:flex-start;background:#2563eb}
 .m small{display:block;font-size:11px;opacity:.75;margin-bottom:2px}
-.day{align-self:center;font-size:12px;color:#94a3b8;background:#1e293b;padding:3px 12px;border-radius:99px;margin:6px 0}
-form{display:flex;gap:8px;padding:10px;padding-bottom:max(10px,env(safe-area-inset-bottom));background:#1e293b}
-input{min-width:0;padding:12px;border-radius:10px;border:0;background:#0f172a;color:#fff;font-size:16px}
+.day{align-self:center;font-size:12px;color:var(--mut);background:#1e293b;padding:3px 12px;border-radius:99px;margin:6px 0}
+form{display:flex;gap:8px;padding:10px;padding-bottom:max(10px,env(safe-area-inset-bottom));background:var(--bar);flex:0 0 auto}
+input{min-width:0;padding:12px;border-radius:10px;border:0;background:#0f172a;color:#fff;font-size:16px;font-family:inherit}
 #nm{flex:0 0 130px}
 #tx{flex:1}
-button{padding:0 18px;border:0;border-radius:10px;background:#22c55e;color:#04210f;font-weight:700;font-size:16px;cursor:pointer}
-@media (max-width:520px){
+button#snd{padding:0 18px;border:0;border-radius:10px;background:var(--acc);color:#04210f;font-weight:700;font-size:16px;cursor:pointer;font-family:inherit}
+#ov{display:none}
+@media (max-width:760px){
+  #menu{display:block}
+  #side{position:fixed;top:0;bottom:0;right:0;width:82vw;max-width:320px;transform:translateX(105%);transition:transform .22s ease;z-index:30;box-shadow:-10px 0 30px #000a}
+  body.open #side{transform:none}
+  #ov{display:block;position:fixed;inset:0;background:#000a;z-index:25;opacity:0;pointer-events:none;transition:opacity .2s}
+  body.open #ov{opacity:1;pointer-events:auto}
   .m{max-width:88%}
   form{flex-wrap:wrap}
   #nm{flex:1 1 100%;padding:9px 12px}
   #tx{flex:1 1 0}
-  button{padding:0 16px;min-height:46px}
+  button#snd{padding:0 16px;min-height:46px}
+  #sumText{max-height:18vh}
 }
-@media (min-width:861px){
+@media (min-width:1101px){
   body{padding:20px 0}
-  #app{height:calc(100dvh - 40px);border-radius:16px;overflow:hidden;box-shadow:0 10px 40px #0008}
+  #app{height:calc(100dvh - 40px);border-radius:16px;box-shadow:0 10px 40px #0008}
   .m{max-width:70%}
   #msgs{padding:18px}
 }
@@ -38,55 +86,203 @@ button{padding:0 18px;border:0;border-radius:10px;background:#22c55e;color:#0421
 </head>
 <body>
 <div id="app">
-<header><b>💬 شات مباشر</b><span id="st">جاري الاتصال...</span></header>
-<div id="msgs"></div>
-<form id="f"><input id="nm" placeholder="اسمك" maxlength="20"><input id="tx" placeholder="اكتب رسالة..." maxlength="500" autocomplete="off"><button>إرسال</button></form>
+<aside id="side">
+  <div class="side-h">
+    <div class="row"><b>💬 شات الأفكار</b><button id="newBtn">➕ شات جديد</button></div>
+    <div id="newForm"><input id="newName" placeholder="اسم الفكرة" maxlength="40"><button id="newGo">إنشاء</button></div>
+  </div>
+  <div id="rooms"></div>
+</aside>
+<div id="ov"></div>
+<main>
+  <header>
+    <button id="menu" aria-label="القائمة">☰</button>
+    <div class="ttl"><b id="roomTitle">عام</b><span id="st">جاري الاتصال...</span></div>
+    <button id="share" title="لينك الشات">🔗</button>
+  </header>
+  <section id="sumBox">
+    <div class="sum-h"><span>📌 ملخص الفكرة</span><button id="sumEdit">تعديل</button></div>
+    <div id="sumText"></div>
+    <div id="sumMeta"></div>
+    <div id="sumForm"><textarea id="sumIn" placeholder="اكتب ملخص الفكرة في سطرين..." maxlength="1200"></textarea><div class="sum-btns"><button id="sumSave">حفظ</button><button id="sumCancel">إلغاء</button></div></div>
+  </section>
+  <div id="msgs"></div>
+  <form id="f"><input id="nm" placeholder="اسمك" maxlength="20"><input id="tx" placeholder="اكتب رسالة..." maxlength="800" autocomplete="off"><button id="snd">إرسال</button></form>
+</main>
 </div>
 <script>
-const TOPIC="ehab-open-chat-7f3k2q9x", BASE="https://ntfy.sh/"+TOPIC;
-const msgs=document.getElementById("msgs"),st=document.getElementById("st"),nm=document.getElementById("nm"),tx=document.getElementById("tx");
-const me=localStorage.cid||(localStorage.cid=Math.random().toString(36).slice(2));
+var TOPIC="ehab-open-chat-7f3k2q9x", BASE="https://ntfy.sh/"+TOPIC;
+var $=function(i){return document.getElementById(i)};
+var recs=new Map();
+var me=localStorage.cid||(localStorage.cid=Math.random().toString(36).slice(2,10));
+var nm=$("nm"), tx=$("tx"), msgs=$("msgs"), st=$("st");
 nm.value=localStorage.nm||"";
-const all=new Map();
+var active=(location.hash.match(/r=([A-Za-z0-9_-]+)/)||[])[1]||"general";
+
+function ingest(o){
+  if(!o||typeof o!=="object")return false;
+  if(typeof o.id!=="string"||typeof o.t!=="number"||typeof o.x!=="string")return false;
+  if(recs.has(o.id))return false;
+  recs.set(o.id,o);return true;
+}
+function roomMap(){
+  var m=new Map();
+  m.set("general",{id:"general",name:"عام",t:0});
+  recs.forEach(function(r){if(r.type==="room")m.set(r.id,{id:r.id,name:r.x,t:r.t})});
+  return m;
+}
+function msgsFor(room,rooms){
+  var out=[];
+  recs.forEach(function(r){
+    if(r.type)return;
+    var c=rooms.has(r.c)?r.c:"general";
+    if(c===room)out.push(r);
+  });
+  return out.sort(function(a,b){return a.t-b.t});
+}
+function summaryFor(room){
+  var best=null;
+  recs.forEach(function(r){if(r.type==="sum"&&r.c===room&&(!best||r.t>best.t))best=r});
+  return best;
+}
+function fmtTime(t){return new Date(t).toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"})}
 function dayLabel(t){return new Date(t).toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long"})}
+
+var raf=0;
+function schedule(){if(!raf)raf=requestAnimationFrame(function(){raf=0;render()})}
+
 function render(){
-  const stick=msgs.scrollHeight-msgs.scrollTop-msgs.clientHeight<80;
-  const list=[...all.values()].sort((a,b)=>a.t-b.t);
-  msgs.textContent="";let last="";
-  for(const o of list){
-    const dl=dayLabel(o.t);
-    if(dl!==last){last=dl;const h=document.createElement("div");h.className="day";h.textContent=dl;msgs.append(h)}
-    const d=document.createElement("div");d.className="m"+(o.c===me?" me":"");
-    const s=document.createElement("small");s.textContent=(o.n||"مجهول")+" · "+new Date(o.t).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
-    const p=document.createElement("span");p.textContent=o.x;
-    d.append(s,p);msgs.append(d);
+  var rooms=roomMap();
+  var last=new Map();
+  recs.forEach(function(r){
+    if(r.type)return;
+    var c=rooms.has(r.c)?r.c:"general";
+    var cur=last.get(c);
+    if(!cur||r.t>cur.t)last.set(c,r);
+  });
+  var order=Array.prototype.slice.call(rooms.values()).sort(function(a,b){
+    var ta=(last.get(a.id)||{t:0}).t||a.t, tb=(last.get(b.id)||{t:0}).t||b.t;
+    return tb-ta;
+  });
+  var box=$("rooms");
+  box.textContent="";
+  order.forEach(function(r){
+    var b=document.createElement("button");
+    b.className="room"+(r.id===active?" on":"");
+    b.onclick=function(){select(r.id)};
+    var n=document.createElement("div");n.className="rn";n.textContent=r.name;
+    var p=document.createElement("div");p.className="rp";
+    var lm=last.get(r.id);
+    p.textContent=lm?((lm.n||"مجهول")+": "+lm.x):"لا رسائل بعد";
+    b.appendChild(n);b.appendChild(p);box.appendChild(b);
+  });
+  var cur=rooms.get(active)||rooms.get("general");
+  $("roomTitle").textContent=cur.name;
+
+  var s=summaryFor(active);
+  var stx=$("sumText");
+  if(s){
+    stx.textContent=s.x;stx.classList.remove("empty");
+    $("sumMeta").textContent="آخر تحديث: "+(s.n||"مجهول")+" · "+new Date(s.t).toLocaleString("ar-EG",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+  }else{
+    stx.textContent="مفيش ملخص للفكرة دي لسه. اضغط تعديل واكتب الفكرة في سطرين.";
+    stx.classList.add("empty");$("sumMeta").textContent="";
   }
+
+  var stick=msgs.scrollHeight-msgs.scrollTop-msgs.clientHeight<90;
+  var list=msgsFor(active,rooms);
+  msgs.textContent="";
+  var lastDay="";
+  if(!list.length){
+    var e=document.createElement("div");e.className="day";e.textContent="مفيش رسائل هنا لسه، ابدأ الكلام";msgs.appendChild(e);
+  }
+  list.forEach(function(o){
+    var dl=dayLabel(o.t);
+    if(dl!==lastDay){lastDay=dl;var h=document.createElement("div");h.className="day";h.textContent=dl;msgs.appendChild(h)}
+    var d=document.createElement("div");
+    var mine=(o.u||o.c)===me;
+    d.className="m"+(mine?" me":"");
+    var sm=document.createElement("small");sm.textContent=(o.n||"مجهول")+" · "+fmtTime(o.t);
+    var p=document.createElement("span");p.textContent=o.x;
+    d.appendChild(sm);d.appendChild(p);msgs.appendChild(d);
+  });
   if(stick)msgs.scrollTop=msgs.scrollHeight;
 }
-let pending=false;
-function add(o){
-  if(!o||typeof o.x!=="string"||typeof o.id!=="string"||typeof o.t!=="number"||all.has(o.id))return;
-  all.set(o.id,o);
-  if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;render()})}
+function select(id){
+  active=id;
+  history.replaceState(null,"","#r="+id);
+  document.body.classList.remove("open");
+  render();
 }
+function post(o){
+  return fetch(BASE,{method:"POST",body:JSON.stringify(o)}).catch(function(){st.textContent="فشل الإرسال"});
+}
+function newId(){return Date.now()+"-"+Math.random().toString(36).slice(2,6)}
+
 async function loadArchive(){
   try{
-    const r=await fetch("archive.json?"+Date.now());
-    if(r.ok){const a=await r.json();if(Array.isArray(a))a.forEach(add)}
+    var r=await fetch("archive.json?"+Date.now());
+    if(r.ok){var a=await r.json();if(Array.isArray(a))a.forEach(ingest)}
   }catch(_){}
+  schedule();
 }
 function connect(){
-  const es=new EventSource(BASE+"/sse?since=12h");
-  es.onopen=()=>st.textContent="🟢 متصل";
-  es.onerror=()=>st.textContent="🔴 بيعيد الاتصال...";
-  es.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.event!=="message")return;add(JSON.parse(m.message))}catch(_){}};
+  var es=new EventSource(BASE+"/sse?since=12h");
+  es.onopen=function(){st.textContent="🟢 متصل · مباشر"};
+  es.onerror=function(){st.textContent="🔴 بيعيد الاتصال..."};
+  es.onmessage=function(e){
+    try{
+      var m=JSON.parse(e.data);
+      if(m.event!=="message")return;
+      if(ingest(JSON.parse(m.message)))schedule();
+    }catch(_){}
+  };
 }
-document.getElementById("f").onsubmit=async e=>{
-  e.preventDefault();const x=tx.value.trim();if(!x)return;
+$("f").onsubmit=async function(e){
+  e.preventDefault();
+  var x=tx.value.trim();
+  if(!x)return;
   localStorage.nm=nm.value.trim();
-  const o={id:Date.now()+"-"+Math.random().toString(36).slice(2,6),c:me,n:nm.value.trim(),x,t:Date.now()};
+  var o={id:newId(),c:active,u:me,n:nm.value.trim(),x:x,t:Date.now()};
   tx.value="";tx.focus();
-  try{await fetch(BASE,{method:"POST",body:JSON.stringify(o)})}catch(_){st.textContent="فشل الإرسال"}
+  ingest(o);schedule();
+  await post(o);
+};
+$("newBtn").onclick=function(){
+  var f=$("newForm");
+  f.classList.toggle("on");
+  if(f.classList.contains("on"))$("newName").focus();
+};
+$("newGo").onclick=async function(){
+  var name=$("newName").value.trim();
+  if(!name)return;
+  var id="r"+Date.now().toString(36);
+  var o={id:id,type:"room",x:name,u:me,t:Date.now()};
+  $("newName").value="";$("newForm").classList.remove("on");
+  ingest(o);select(id);
+  await post(o);
+};
+$("newName").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();$("newGo").click()}});
+$("sumEdit").onclick=function(){
+  var s=summaryFor(active);
+  $("sumIn").value=s?s.x:"";
+  $("sumForm").classList.add("on");
+  $("sumIn").focus();
+};
+$("sumCancel").onclick=function(){$("sumForm").classList.remove("on")};
+$("sumSave").onclick=async function(){
+  var v=$("sumIn").value.trim();
+  if(!v)return;
+  var o={id:newId(),type:"sum",c:active,u:me,n:nm.value.trim()||"مجهول",x:v,t:Date.now()};
+  $("sumForm").classList.remove("on");
+  ingest(o);schedule();
+  await post(o);
+};
+$("menu").onclick=function(){document.body.classList.toggle("open")};
+$("ov").onclick=function(){document.body.classList.remove("open")};
+$("share").onclick=async function(){
+  var url=location.origin+location.pathname+"#r="+active;
+  try{await navigator.clipboard.writeText(url);st.textContent="اتنسخ لينك الشات ✅"}catch(_){st.textContent=url}
 };
 loadArchive().then(connect);
 </script>
