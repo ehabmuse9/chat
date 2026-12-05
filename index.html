@@ -18,6 +18,7 @@ body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;b
 .side-h b{font-size:15px}
 #newBtn{border:0;border-radius:9px;background:#334155;color:#e2e8f0;font:inherit;font-size:13px;padding:7px 10px;cursor:pointer}
 #newBtn:hover{background:#3f4f6b}
+#q{width:100%;padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:#0f172a;color:#fff;font-size:13px;font-family:inherit}
 #newForm{display:none;gap:6px}
 #newForm.on{display:flex}
 #newName{flex:1;min-width:0;padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:#0f172a;color:#fff;font-size:14px;font-family:inherit}
@@ -29,21 +30,25 @@ body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;b
 .room .rn{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .room .rp{font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .room.on .rp{color:#dbeafe}
+.nores{font-size:12px;color:var(--mut);padding:10px}
 /* main */
 main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}
-header{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--bar);border-bottom:1px solid var(--line);flex:0 0 auto}
+header{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--bar);border-bottom:1px solid var(--line);flex:0 0 auto}
 #menu{display:none;border:0;background:#334155;color:#fff;border-radius:9px;width:38px;height:38px;font-size:18px;cursor:pointer;flex:0 0 auto}
 .ttl{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 .ttl b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#st{font-size:11px;color:var(--mut)}
-#share{border:0;background:transparent;color:var(--mut);font-size:17px;cursor:pointer;padding:6px}
+#st{font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#share,#del{border:0;background:transparent;color:var(--mut);font-size:17px;cursor:pointer;padding:6px}
+#del{color:#fca5a5}
+#del[hidden]{display:none}
 /* summary */
 #sumBox{margin:10px 12px 0;border:1px solid var(--line);border-radius:12px;background:#131f36;flex:0 0 auto;display:flex;flex-direction:column;min-height:0}
-.sum-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px 6px;font-size:13px;font-weight:600;color:#93c5fd}
-.sum-acts{display:flex;align-items:center;gap:6px}
-.sum-acts button{border:0;background:#1e293b;color:#cbd5e1;border-radius:8px;font:inherit;font-size:12px;padding:5px 10px;cursor:pointer;white-space:nowrap}
+.sum-h{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:9px 12px 6px;font-size:13px;font-weight:600;color:#93c5fd;flex-wrap:wrap}
+.sum-acts{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sum-acts button{border:0;background:#1e293b;color:#cbd5e1;border-radius:8px;font:inherit;font-size:12px;padding:5px 9px;cursor:pointer;white-space:nowrap}
 #sumToggle{background:#1d3a6b;color:#dbeafe;border:1px solid #2f4f86}
-#sumToggle[hidden]{display:none}
+#sumSpeak.on{background:#7f1d1d;color:#fee2e2;border:1px solid #b91c1c}
+.sum-acts button[hidden]{display:none}
 #sumText{padding:0 12px 10px;font-size:14px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;unicode-bidi:plaintext;color:#e2e8f0;max-height:8.7em;overflow:auto;overscroll-behavior:contain}
 #sumBox.exp #sumText{max-height:46vh}
 #sumText.empty{color:var(--mut);font-size:13px}
@@ -68,6 +73,15 @@ input,textarea{min-width:0;padding:12px;border-radius:10px;border:0;background:#
 #nm{flex:0 0 130px}
 #tx{flex:1;resize:none;line-height:1.4;max-height:150px;overflow-y:auto;display:block;unicode-bidi:plaintext}
 button#snd{padding:0 18px;border:0;border-radius:10px;background:var(--acc);color:#04210f;font-weight:700;font-size:16px;cursor:pointer;font-family:inherit;min-height:46px}
+/* confirm */
+#cf{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:60;padding:20px}
+#cf.on{display:flex}
+.cf-box{background:#1e293b;border:1px solid var(--line);border-radius:14px;padding:16px;max-width:340px;width:100%;display:flex;flex-direction:column;gap:12px}
+.cf-box p{margin:0;font-size:14px;line-height:1.5}
+.cf-btns{display:flex;gap:8px;justify-content:flex-start}
+.cf-btns button{border:0;border-radius:9px;font:inherit;font-size:13px;padding:9px 16px;cursor:pointer}
+#cfYes{background:#dc2626;color:#fff;font-weight:700}
+#cfNo{background:#334155;color:#e2e8f0}
 #ov{display:none}
 @media (max-width:760px){
   #menu{display:block}
@@ -95,6 +109,7 @@ button#snd{padding:0 18px;border:0;border-radius:10px;background:var(--acc);colo
 <aside id="side">
   <div class="side-h">
     <div class="row"><b>💬 شات الأفكار</b><button id="newBtn">➕ شات جديد</button></div>
+    <input id="q" placeholder="🔍 ابحث عن شات..." maxlength="60" autocomplete="off">
     <div id="newForm"><input id="newName" placeholder="اسم الفكرة" maxlength="40"><button id="newGo">إنشاء</button></div>
   </div>
   <div id="rooms"></div>
@@ -105,9 +120,10 @@ button#snd{padding:0 18px;border:0;border-radius:10px;background:var(--acc);colo
     <button id="menu" aria-label="القائمة">☰</button>
     <div class="ttl"><b id="roomTitle">عام</b><span id="st">جاري الاتصال...</span></div>
     <button id="share" title="لينك الشات">🔗</button>
+    <button id="del" title="حذف الشات" hidden>🗑</button>
   </header>
   <section id="sumBox">
-    <div class="sum-h"><span>📌 ملخص الفكرة</span><span class="sum-acts"><button id="sumToggle" hidden>توسيع ⤢</button><button id="sumEdit">تعديل</button></span></div>
+    <div class="sum-h"><span>📌 ملخص الفكرة</span><span class="sum-acts"><button id="sumSpeak" hidden>🔊 اسمع</button><button id="sumToggle" hidden>توسيع ⤢</button><button id="sumEdit">تعديل</button></span></div>
     <div id="sumText"></div>
     <div id="sumMeta"></div>
     <div id="sumForm"><textarea id="sumIn" placeholder="اكتب ملخص الفكرة، مهما طال..." maxlength="200000"></textarea><div class="sum-btns"><button id="sumSave">حفظ</button><button id="sumCancel">إلغاء</button><span id="sumCount"></span></div></div>
@@ -116,6 +132,7 @@ button#snd{padding:0 18px;border:0;border-radius:10px;background:var(--acc);colo
   <form id="f"><input id="nm" placeholder="اسمك" maxlength="20"><textarea id="tx" rows="1" placeholder="اكتب رسالة... (Shift+Enter لسطر جديد)" maxlength="20000"></textarea><button id="snd">إرسال</button></form>
 </main>
 </div>
+<div id="cf"><div class="cf-box"><p>تمسح شات «<b id="cfName"></b>»؟ الرسائل هتختفي من العرض خلاص.</p><div class="cf-btns"><button id="cfYes">مسح</button><button id="cfNo">إلغاء</button></div></div></div>
 <script>
 var TOPIC="ehab-open-chat-7f3k2q9x", BASE="https://ntfy.sh/"+TOPIC;
 var CHUNK=2800; /* بايت لكل جزء — ntfy بيرفض أي رسالة أكبر من 4 كيلو */
@@ -126,6 +143,7 @@ var nm=$("nm"), tx=$("tx"), msgs=$("msgs"), st=$("st");
 nm.value=localStorage.nm||"";
 var active=(location.hash.match(/r=([A-Za-z0-9_-]+)/)||[])[1]||"general";
 var exp={}; /* هل الملخص متوسّع لكل غرفة */
+var pendingDel=null;
 
 function ingest(o){
   if(!o||typeof o!=="object")return false;
@@ -150,17 +168,31 @@ function logical(){
   return out;
 }
 function roomMap(all){
-  var m=new Map();
+  var m=new Map(), del=new Map();
+  all.forEach(function(r){if(r.type==="del"&&(!del.has(r.c)||r.t>del.get(r.c)))del.set(r.c,r.t)});
   m.set("general",{id:"general",name:"عام",t:0});
-  all.forEach(function(r){if(r.type==="room")m.set(r.id,{id:r.id,name:r.x,t:r.t})});
-  return m;
+  all.forEach(function(r){
+    if(r.type!=="room")return;
+    var d=del.get(r.id);
+    if(d&&d>r.t)return; /* شات متمسوح */
+    m.set(r.id,{id:r.id,name:r.x,t:r.t});
+  });
+  return {rooms:m,del:del};
 }
-function msgsFor(room,rooms,all){
+function isDead(id,del,roomRecs){
+  if(!del.has(id))return false;
+  var created=0;roomRecs.forEach(function(r){if(r.type==="room"&&r.id===id&&r.t>created)created=r.t});
+  return del.get(id)>created;
+}
+function msgsFor(room,rooms,all,del,roomRecs){
   var out=[];
   all.forEach(function(r){
     if(r.type)return;
     var c=rooms.has(r.c)?r.c:"general";
-    if(c===room)out.push(r);
+    if(c!==room)return;
+    if(r.c&&r.c!==room)return;
+    if(isDead(r.c,del,roomRecs))return;
+    out.push(r);
   });
   return out.sort(function(a,b){return a.t-b.t});
 }
@@ -186,11 +218,14 @@ function updateSumToggle(){
 
 function render(){
   var all=logical();
-  var rooms=roomMap(all);
+  var rm=roomMap(all), rooms=rm.rooms, del=rm.del;
+  var roomRecs=all;
   var last=new Map();
   all.forEach(function(r){
     if(r.type)return;
     var c=rooms.has(r.c)?r.c:"general";
+    if(r.c&&r.c!==c)return;
+    if(isDead(r.c,del,roomRecs))return;
     var cur=last.get(c);
     if(!cur||r.t>cur.t)last.set(c,r);
   });
@@ -198,9 +233,21 @@ function render(){
     var ta=(last.get(a.id)||{t:0}).t||a.t, tb=(last.get(b.id)||{t:0}).t||b.t;
     return tb-ta;
   });
+  var q=($("q").value||"").trim().toLowerCase();
+  var shown=order;
+  if(q){
+    shown=order.filter(function(r){
+      var lm=last.get(r.id);
+      var hay=((r.name||"")+" "+(lm?lm.x:"")).toLowerCase();
+      return hay.indexOf(q)>=0;
+    });
+  }
   var box=$("rooms");
   box.textContent="";
-  order.forEach(function(r){
+  if(!shown.length){
+    var ne=document.createElement("div");ne.className="nores";ne.textContent="مفيش شات بالاسم ده";box.appendChild(ne);
+  }
+  shown.forEach(function(r){
     var b=document.createElement("button");
     b.className="room"+(r.id===active?" on":"");
     b.onclick=function(){select(r.id)};
@@ -211,7 +258,9 @@ function render(){
     b.appendChild(n);b.appendChild(p);box.appendChild(b);
   });
   var cur=rooms.get(active)||rooms.get("general");
+  if(cur.id!==active)active=cur.id;
   $("roomTitle").textContent=cur.name;
+  $("del").hidden=(active==="general");
 
   var s=summaryFor(active,all);
   var stx=$("sumText");
@@ -222,11 +271,12 @@ function render(){
     stx.textContent="مفيش ملخص للفكرة دي لسه. اضغط تعديل واكتب الفكرة في سطرين.";
     stx.classList.add("empty");$("sumMeta").textContent="";
   }
+  $("sumSpeak").hidden=!s;
   $("sumBox").classList.toggle("exp",!!exp[active]);
   updateSumToggle();
 
   var stick=msgs.scrollHeight-msgs.scrollTop-msgs.clientHeight<90;
-  var list=msgsFor(active,rooms,all);
+  var list=msgsFor(active,rooms,all,del,roomRecs);
   msgs.textContent="";
   var lastDay="";
   if(!list.length){
@@ -245,6 +295,7 @@ function render(){
   if(stick)msgs.scrollTop=msgs.scrollHeight;
 }
 function select(id){
+  if(id!==active)stopSpeak();
   active=id;
   history.replaceState(null,"","#r="+id);
   document.body.classList.remove("open");
@@ -289,6 +340,48 @@ async function postLong(base){
   return true;
 }
 
+/* قراءة الملخص بالصوت */
+var speakQ=[],speaking=false;
+function updateSpeakBtn(){var b=$("sumSpeak");b.textContent=speaking?"⏹ وقف":"🔊 اسمع";b.classList.toggle("on",!!speaking)}
+function stopSpeak(){speakQ=[];speaking=false;try{window.speechSynthesis&&speechSynthesis.cancel()}catch(_){}updateSpeakBtn()}
+function splitSpeak(s){
+  var out=[],cur="";
+  s.split(/\n+/).forEach(function(par){
+    var parts=par.match(/[^.!?؟]+[.!?؟]*/g)||[par];
+    parts.forEach(function(p){
+      p=p.trim();if(!p)return;
+      if((cur+" "+p).length>180){if(cur)out.push(cur);cur=p}
+      else cur=cur?cur+" "+p:p;
+    });
+  });
+  if(cur)out.push(cur);
+  return out;
+}
+function speakSummary(){
+  if(speaking){stopSpeak();return}
+  var s=summaryFor(active,logical());
+  if(!s||!s.x.trim()){st.textContent="مفيش ملخص يقرأ";return}
+  if(!("speechSynthesis" in window)){st.textContent="المتصفح ده مش بيدعم القراءة الصوتية";return}
+  var vs=[];try{vs=speechSynthesis.getVoices()||[]}catch(_){}
+  if(!vs.length){st.textContent="لسه بيحمّل الأصوات، جرّب تاني بعد لحظة";return}
+  var ar=vs.filter(function(v){return /^ar/i.test(v.lang||"")});
+  speakQ=splitSpeak(s.x);speaking=true;updateSpeakBtn();
+  st.textContent=ar.length?("🔊 بيقرأ بصوت عربي: "+ar[0].name):"🔊 بيقرأ بالصوت الافتراضي";
+  var i=0;
+  function next(){
+    if(!speaking)return;
+    if(i>=speakQ.length){speaking=false;updateSpeakBtn();st.textContent="خلصت القراءة";return}
+    var u=new SpeechSynthesisUtterance(speakQ[i++]);
+    u.lang=ar.length?ar[0].lang:"ar-EG";
+    if(ar.length)u.voice=ar[0];
+    u.rate=0.98;u.pitch=1;u.volume=1;
+    u.onend=next;
+    u.onerror=function(){speaking=false;updateSpeakBtn();st.textContent="القراءة الصوتية وقفت"};
+    try{speechSynthesis.speak(u)}catch(_){speaking=false;updateSpeakBtn()}
+  }
+  next();
+}
+
 async function loadArchive(){
   try{
     var r=await fetch("archive.json?"+Date.now());
@@ -322,6 +415,7 @@ tx.addEventListener("input",grow);
 tx.addEventListener("keydown",function(e){
   if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("f").requestSubmit()}
 });
+$("q").addEventListener("input",schedule);
 $("newBtn").onclick=function(){
   var f=$("newForm");
   f.classList.toggle("on");
@@ -333,6 +427,7 @@ $("newGo").onclick=async function(){
   var id="r"+Date.now().toString(36);
   var o={id:id,type:"room",x:name,u:me,t:Date.now()};
   $("newName").value="";$("newForm").classList.remove("on");
+  $("q").value="";
   ingest(o);select(id);
   await post(o);
 };
@@ -358,6 +453,24 @@ $("sumToggle").onclick=function(){
   exp[active]=!exp[active];
   $("sumBox").classList.toggle("exp",!!exp[active]);
   updateSumToggle();
+};
+$("sumSpeak").onclick=speakSummary;
+/* حذف شات */
+$("del").onclick=function(){
+  if(active==="general")return;
+  var cur=roomMap(logical()).rooms.get(active);
+  pendingDel=active;
+  $("cfName").textContent=cur?cur.name:"";
+  $("cf").classList.add("on");
+};
+$("cfNo").onclick=function(){$("cf").classList.remove("on");pendingDel=null};
+$("cfYes").onclick=async function(){
+  var id=pendingDel;
+  $("cf").classList.remove("on");pendingDel=null;
+  if(!id||id==="general")return;
+  var o={id:newId(),type:"del",c:id,u:me,n:nm.value.trim()||"مجهول",x:"حذف",t:Date.now()};
+  ingest(o);select("general");schedule();
+  await post(o);
 };
 $("menu").onclick=function(){document.body.classList.toggle("open")};
 $("ov").onclick=function(){document.body.classList.remove("open")};
