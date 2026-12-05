@@ -363,10 +363,10 @@ function speakSummary(){
   if(!s||!s.x.trim()){st.textContent="مفيش ملخص يقرأ";return}
   if(!("speechSynthesis" in window)){st.textContent="المتصفح ده مش بيدعم القراءة الصوتية";return}
   var vs=[];try{vs=speechSynthesis.getVoices()||[]}catch(_){}
-  if(!vs.length){st.textContent="لسه بيحمّل الأصوات، جرّب تاني بعد لحظة";return}
   var ar=vs.filter(function(v){return /^ar/i.test(v.lang||"")});
   speakQ=splitSpeak(s.x);speaking=true;updateSpeakBtn();
-  st.textContent=ar.length?("🔊 بيقرأ بصوت عربي: "+ar[0].name):"🔊 بيقرأ بالصوت الافتراضي";
+  var started=false;
+  st.textContent=ar.length?("🔊 بيقرأ بصوت عربي: "+ar[0].name):"🔊 جاري تشغيل القراءة...";
   var i=0;
   function next(){
     if(!speaking)return;
@@ -375,11 +375,15 @@ function speakSummary(){
     u.lang=ar.length?ar[0].lang:"ar-EG";
     if(ar.length)u.voice=ar[0];
     u.rate=0.98;u.pitch=1;u.volume=1;
+    u.onstart=function(){started=true;if(!ar.length)st.textContent="🔊 بيقرأ بالصوت الافتراضي"};
     u.onend=next;
-    u.onerror=function(){speaking=false;updateSpeakBtn();st.textContent="القراءة الصوتية وقفت"};
-    try{speechSynthesis.speak(u)}catch(_){speaking=false;updateSpeakBtn()}
+    u.onerror=function(){speaking=false;updateSpeakBtn();st.textContent="الصوت العربي مش متاح على المتصفح ده"};
+    try{speechSynthesis.speak(u)}catch(_){speaking=false;updateSpeakBtn();st.textContent="القراءة الصوتية مش مدعومة هنا"}
   }
   next();
+  setTimeout(function(){
+    if(speaking&&!started){stopSpeak();st.textContent="المتصفح ده مش بيقرأ عربي. جرّب من كروم على الموبايل"}
+  },2500);
 }
 
 async function loadArchive(){
