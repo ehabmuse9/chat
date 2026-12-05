@@ -160,7 +160,7 @@ function render(){
     var cur=last.get(c);
     if(!cur||r.t>cur.t)last.set(c,r);
   });
-  var order=Array.prototype.slice.call(rooms.values()).sort(function(a,b){
+  var order=Array.from(rooms.values()).sort(function(a,b){
     var ta=(last.get(a.id)||{t:0}).t||a.t, tb=(last.get(b.id)||{t:0}).t||b.t;
     return tb-ta;
   });
