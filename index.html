@@ -428,7 +428,20 @@ function speakSummary(){
 /* ===== بودكاست: القراءة الصوتية للشات بأصوات مختلفة ===== */
 var pod={q:[],i:0,on:false,paused:false,audio:null,voices:{},af:null,part:0,audioMode:false};
 /* بودكاست صوتي جاهز: كل غرفة ليها ملفات mp3 بتتقرا بالترتيب، ولو مفيش ملفات بيرجع للقراءة العادية */
-var PODCAST_AUDIO={"rmxau1448":["audio/rmxau1448-1.mp3","audio/rmxau1448-2.mp3","audio/rmxau1448-3.mp3"]};
+var PODCAST_AUDIO={}; /* بيتحمّل من audio/manifest.json — كل غرفة ليها صوت طبيعي أوتوماتيك */
+var PODCAST_OK=false;
+function podLoadManifest(){
+  fetch("audio/manifest.json?"+Date.now()).then(function(r){return r.ok?r.json():null}).then(function(d){
+    if(!d||!d.rooms)return;
+    var m={};
+    Object.keys(d.rooms).forEach(function(k){
+      var ps=((d.rooms[k]||{}).parts||[]).map(function(x){return x&&x.f}).filter(Boolean);
+      if(ps.length)m[k]=ps;
+    });
+    PODCAST_AUDIO=m;PODCAST_OK=true;
+  }).catch(function(){});
+}
+podLoadManifest();setInterval(podLoadManifest,120000);
 function podFiles(){return PODCAST_AUDIO[active]||null}
 function podTime(s){s=Math.max(0,Math.floor(s||0));var m=Math.floor(s/60),x=s%60;return m+":"+(x<10?"0":"")+x}
 function podAudioInfo(){
@@ -559,6 +572,9 @@ function startPod(){
   pod.audioMode=false;
   if(podFiles()&&podFiles().length){if(podAudioPlay(0))return}
   startPodVoice();
+  if(PODCAST_OK)setTimeout(function(){
+    if(pod.on&&!pod.audioMode)podInfo("الصوت الطبيعي لسه بيتجهز للغرفة دي · ده صوت المتصفح مؤقتًا");
+  },1800);
 }
 function startPodVoice(){
   if(pod.on){stopPod();return}
