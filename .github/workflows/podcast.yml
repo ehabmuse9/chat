@@ -1,0 +1,63 @@
+name: podcast
+on:
+  push:
+    paths:
+      - 'audio-request.json'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: podcast
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check request
+        id: req
+        run: |
+          if [ -f audio-request.json ]; then echo "go=yes" >> "$GITHUB_OUTPUT"; else echo "go=no" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/setup-python@v5
+        if: steps.req.outputs.go == 'yes'
+        with:
+          python-version: '3.12'
+      - name: Install edge-tts
+        if: steps.req.outputs.go == 'yes'
+        run: pip install --quiet edge-tts
+      - name: Build
+        if: steps.req.outputs.go == 'yes'
+        run: |
+          set -o pipefail
+          python .github/scripts/podcast.py 2>&1 | tee /tmp/build.log
+      - name: Commit audio
+        if: success() && steps.req.outputs.go == 'yes'
+        run: |
+          git config user.name "podcast-bot"
+          git config user.email "podcast-bot@users.noreply.github.com"
+          git add audio
+          git commit -m "podcast: audio for $(python -c "import json;print(json.load(open('audio-request.json'))['room'])")" || true
+          git rm -q audio-request.json
+          git commit -m "podcast: request handled" || true
+          git pull --rebase --autostash origin main || true
+          git push
+      - name: Report failure
+        if: failure()
+        run: |
+          git config user.name "podcast-bot"
+          git config user.email "podcast-bot@users.noreply.github.com"
+          python - <<'PY'
+          import json, pathlib
+          log = ""
+          p = pathlib.Path("/tmp/build.log")
+          if p.exists():
+              log = p.read_text(errors="replace")[-3000:]
+          pathlib.Path("audio-status.json").write_text(json.dumps({"status": "failed", "log": log}, ensure_ascii=False, indent=1))
+          PY
+          git add audio-status.json
+          git commit -m "podcast: build failed" || true
+          git pull --rebase --autostash origin main || true
+          git push || true
