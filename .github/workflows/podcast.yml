@@ -1,8 +1,13 @@
 name: podcast
+
+# يبني صوت طبيعي لكل غرفة أوتوماتيك: أول ما archive.json يتغير (رسالة جديدة أو
+# غرفة جديدة) بيولّد بس الرسائل الجديدة ويضيفها كجزء جديد. مفيش أي خطوة يدوية.
 on:
   push:
     paths:
-      - 'audio-request.json'
+      - 'archive.json'
+  schedule:
+    - cron: '17 */6 * * *'
   workflow_dispatch:
 
 permissions:
@@ -15,53 +20,28 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - name: Check request
-        id: req
-        run: |
-          if [ -f audio-request.json ]; then echo "go=yes" >> "$GITHUB_OUTPUT"; else echo "go=no" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/setup-python@v5
-        if: steps.req.outputs.go == 'yes'
         with:
           python-version: '3.12'
       - name: Install ffmpeg
-        if: steps.req.outputs.go == 'yes'
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Install edge-tts
-        if: steps.req.outputs.go == 'yes'
         run: pip install --quiet edge-tts
-      - name: Build
-        if: steps.req.outputs.go == 'yes'
-        run: |
-          set -o pipefail
-          python .github/scripts/podcast.py 2>&1 | tee /tmp/build.log
+      - name: Build audio
+        run: python .github/scripts/podcast.py
       - name: Commit audio
-        if: success() && steps.req.outputs.go == 'yes'
+        if: always()
         run: |
           git config user.name "podcast-bot"
           git config user.email "podcast-bot@users.noreply.github.com"
           git add audio
-          git commit -m "podcast: audio for $(python -c "import json;print(json.load(open('audio-request.json'))['room'])")" || true
-          git rm -q audio-request.json
-          git rm -q -f audio-status.json || true
-          git commit -m "podcast: request handled" || true
-          git pull --rebase --autostash origin main || true
-          git push
-      - name: Report failure
-        if: failure()
-        run: |
-          git config user.name "podcast-bot"
-          git config user.email "podcast-bot@users.noreply.github.com"
-          python - <<'PY'
-          import json, pathlib
-          log = ""
-          p = pathlib.Path("/tmp/build.log")
-          if p.exists():
-              log = p.read_text(errors="replace")[-3000:]
-          pathlib.Path("audio-status.json").write_text(json.dumps({"status": "failed", "log": log}, ensure_ascii=False, indent=1))
-          PY
-          git add audio-status.json
-          git commit -m "podcast: build failed" || true
-          git pull --rebase --autostash origin main || true
-          git push || true
+          if git diff --cached --quiet; then echo "no audio changes"; exit 0; fi
+          git commit -m "podcast: audio update"
+          for i in 1 2 3 4 5; do
+            if git pull --rebase --autostash origin main && git push; then echo pushed; exit 0; fi
+            sleep 5
+          done
+          echo "push failed"; exit 1
