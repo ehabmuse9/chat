@@ -19,7 +19,7 @@ jobs:
           curl -sf "https://ntfy.sh/ehab-open-chat-7f3k2q9x/json?poll=1&since=12h" -o new.ndjson || exit 0
           python3 - <<'PY'
           import json
-          KEEP = ('id', 'c', 'u', 'n', 'x', 't', 'type')
+          KEEP = ('id', 'c', 'u', 'n', 'x', 't', 'type', 'g', 'i', 'k')
           try:
               arc = json.load(open('archive.json'))
           except Exception:
@@ -37,7 +37,7 @@ jobs:
                       continue
                   m = json.loads(e['message'])
                   if isinstance(m.get('id'), str) and isinstance(m.get('x'), str) and isinstance(m.get('t'), (int, float)):
-                      by.setdefault(m['id'], {k: m[k] for k in KEEP if k in m})
+                      by[m['id']] = {k: m[k] for k in KEEP if k in m}
               except Exception:
                   pass
           out = sorted(by.values(), key=lambda m: m['t'])
