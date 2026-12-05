@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ar" dir="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>شات مباشر</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Tahoma,sans-serif;background:#0f172a;color:#e2e8f0;height:100dvh;display:flex;flex-direction:column}
+header{padding:12px 16px;background:#1e293b;display:flex;justify-content:space-between;align-items:center}
+header b{font-size:18px}#st{font-size:12px;color:#94a3b8}
+#msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:80%;padding:8px 12px;border-radius:12px;background:#334155;word-wrap:break-word;white-space:pre-wrap}
+.m.me{align-self:flex-end;background:#2563eb}
+.m small{display:block;font-size:11px;opacity:.7;margin-bottom:2px}
+form{display:flex;gap:8px;padding:10px;background:#1e293b}
+input{flex:1;padding:12px;border-radius:10px;border:0;background:#0f172a;color:#fff;font-size:16px}
+#nm{flex:0 0 28%}
+button{padding:0 18px;border:0;border-radius:10px;background:#22c55e;color:#04210f;font-weight:700;font-size:16px}
+</style>
+</head>
+<body>
+<header><b>💬 شات مباشر</b><span id="st">جاري الاتصال...</span></header>
+<div id="msgs"></div>
+<form id="f"><input id="nm" placeholder="اسمك" maxlength="20"><input id="tx" placeholder="اكتب رسالة..." maxlength="500" autocomplete="off"><button>إرسال</button></form>
+<script>
+const TOPIC="ehab-open-chat-7f3k2q9x", BASE="https://ntfy.sh/"+TOPIC;
+const msgs=document.getElementById("msgs"),st=document.getElementById("st"),nm=document.getElementById("nm"),tx=document.getElementById("tx");
+const me=localStorage.cid||(localStorage.cid=Math.random().toString(36).slice(2));
+nm.value=localStorage.nm||"";
+const seen=new Set();
+function add(o){
+  if(seen.has(o.id))return;seen.add(o.id);
+  const d=document.createElement("div");d.className="m"+(o.c===me?" me":"");
+  const s=document.createElement("small");s.textContent=(o.n||"مجهول")+" · "+new Date(o.t).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+  const p=document.createElement("span");p.textContent=o.x;
+  d.append(s,p);msgs.append(d);msgs.scrollTop=msgs.scrollHeight;
+}
+function connect(){
+  const es=new EventSource(BASE+"/sse?since=6h");
+  es.onopen=()=>st.textContent="🟢 متصل";
+  es.onerror=()=>st.textContent="🔴 بيعيد الاتصال...";
+  es.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.event!=="message")return;add(JSON.parse(m.message))}catch(_){}};
+}
+document.getElementById("f").onsubmit=async e=>{
+  e.preventDefault();const x=tx.value.trim();if(!x)return;
+  localStorage.nm=nm.value.trim();
+  const o={id:Date.now()+"-"+Math.random().toString(36).slice(2,6),c:me,n:nm.value.trim(),x,t:Date.now()};
+  tx.value="";
+  try{await fetch(BASE,{method:"POST",body:JSON.stringify(o)})}catch(_){st.textContent="فشل الإرسال"}
+};
+connect();
+</script>
+</body>
+</html>
