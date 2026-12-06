@@ -296,6 +296,8 @@ function render(){
     p.textContent=lm?((lm.n||"مجهول")+": "+oneLine(lm.x,70)):"لا رسائل بعد";
     b.appendChild(top);b.appendChild(p);box.appendChild(b);
   });
+  var hh=(location.hash.match(/r=([A-Za-z0-9_-]+)/)||[])[1];
+  if(hh&&rooms.has(hh)&&!window.__hd){active=hh;window.__hd=1}
   var cur=rooms.get(active)||rooms.get("general");
   if(cur.id!==active)active=cur.id;
   $("roomTitle").textContent=cur.name;
