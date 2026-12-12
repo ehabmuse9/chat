@@ -1,7 +1,7 @@
 name: archive
 on:
   schedule:
-    - cron: '*/5 * * * *'
+    - cron: '*/15 * * * *'
   workflow_dispatch:
   push:
     branches: [main]
@@ -14,9 +14,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Fetch new records from ntfy
+        run: |
+          code=$(curl -sS -A "ehab-chat-archive/1.0" --retry 3 --retry-delay 5 --max-time 60 -o new.ndjson -w "%{http_code}" "https://ntfy.sh/ehab-open-chat-7f3k2q9x/json?poll=1&since=12h") || code="curl_error"
+          bytes=$(wc -c < new.ndjson 2>/dev/null || echo 0)
+          echo "ntfy http=$code bytes=$bytes"
+          if [ "$code" != "200" ]; then
+            echo "::error::ntfy fetch failed (http=$code). Nothing was archived this run; messages live only in ntfy's 12h cache."
+            exit 1
+          fi
       - name: Merge new records into archive.json
         run: |
-          curl -sf "https://ntfy.sh/ehab-open-chat-7f3k2q9x/json?poll=1&since=12h" -o new.ndjson || exit 0
           python3 - <<'PY'
           import json
           KEEP = ('id', 'c', 'u', 'n', 'x', 't', 'type', 'g', 'i', 'k')
@@ -30,6 +38,7 @@ jobs:
           for m in arc:
               if isinstance(m, dict) and isinstance(m.get('id'), str):
                   by[m['id']] = {k: m[k] for k in KEEP if k in m}
+          before = len(by)
           for line in open('new.ndjson'):
               try:
                   e = json.loads(line)
@@ -42,6 +51,7 @@ jobs:
                   pass
           out = sorted(by.values(), key=lambda m: m['t'])
           json.dump(out, open('archive.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+          print('records before', before, 'after', len(out))
           PY
           rm -f new.ndjson
       - name: Commit if changed
@@ -49,6 +59,9 @@ jobs:
           git config user.name "archive-bot"
           git config user.email "archive-bot@users.noreply.github.com"
           git add archive.json
-          git diff --cached --quiet && exit 0
+          if git diff --cached --quiet; then
+            echo "no new records"
+            exit 0
+          fi
           git commit -m "archive records"
           git push
